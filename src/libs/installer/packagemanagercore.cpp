@@ -10,6 +10,7 @@
 #include "component.h"
 #include "componentalias.h"
 #include "componentmodel.h"
+#include "constants.h"
 #include "downloadarchivesjob.h"
 #include "errors.h"
 #include "globals.h"
@@ -3399,7 +3400,15 @@ bool PackageManagerCore::hasAdminRights() const
 */
 void PackageManagerCore::setCheckAvailableSpace(bool check)
 {
+    if (d->m_checkAvailableSpace == check)
+        return;
     d->m_checkAvailableSpace = check;
+    emit checkAvailableSpaceChanged(check);
+}
+
+bool PackageManagerCore::checkAvailableSpaceEnabled() const
+{
+    return d->m_checkAvailableSpace;
 }
 
 /*!
@@ -3982,8 +3991,11 @@ QString PackageManagerCore::key(const QString &value) const
 void PackageManagerCore::setValue(const QString &key, const QString &value)
 {
     const QString normalizedValue = replaceVariables(value);
-    if (d->m_data.setValue(key, normalizedValue))
+    if (d->m_data.setValue(key, normalizedValue)) {
         emit valueChanged(key, normalizedValue);
+        if (key == scTargetDir)
+            emit installDirectoryChanged(normalizedValue);
+    }
 }
 
 /*!

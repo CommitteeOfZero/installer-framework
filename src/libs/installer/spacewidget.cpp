@@ -42,7 +42,8 @@ SpaceWidget::SpaceWidget(PackageManagerCore *core, bool showSpaceExceedWidget, Q
 
     m_spaceRequiredLabel = new QLabel();
     spaceLabelLayout->addWidget(m_spaceRequiredLabel);
-    spaceLabelLayout->addWidget(new QLabel(SPACE_ITEM));
+    auto *spaceSeparator = new QLabel(SPACE_ITEM);
+    spaceLabelLayout->addWidget(spaceSeparator);
 
     m_spaceAvailableLabel = new QLabel();
     spaceLabelLayout->addWidget(m_spaceAvailableLabel);
@@ -62,6 +63,12 @@ SpaceWidget::SpaceWidget(PackageManagerCore *core, bool showSpaceExceedWidget, Q
     installDirectoryChanged(m_core->value(scTargetDir));
     connect(m_core, &PackageManagerCore::installDirectoryChanged, this, &SpaceWidget::installDirectoryChanged);
     connect(m_core, &PackageManagerCore::availableSpaceChanged, this, &SpaceWidget::availableSpaceChanged);
+    const auto setAvailableSpaceVisible = [this, spaceSeparator](bool enabled) {
+        m_spaceAvailableLabel->setVisible(enabled);
+        spaceSeparator->setVisible(enabled);
+    };
+    connect(m_core, &PackageManagerCore::checkAvailableSpaceChanged, this, setAvailableSpaceVisible);
+    setAvailableSpaceVisible(m_core->checkAvailableSpaceEnabled());
 }
 
 void SpaceWidget::updateSpaceRequiredText()

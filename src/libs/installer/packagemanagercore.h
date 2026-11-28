@@ -328,8 +328,9 @@ public:
     Q_INVOKABLE void dropAdminRights();
     Q_INVOKABLE bool hasAdminRights() const;
 
-    void setCheckAvailableSpace(bool check);
+    Q_INVOKABLE void setCheckAvailableSpace(bool check);
     bool checkAvailableSpace();
+    Q_INVOKABLE bool checkAvailableSpaceEnabled() const;
     QString availableSpaceMessage() const;
 
     Q_INVOKABLE qint64 requiredDiskSpace() const;
@@ -460,6 +461,7 @@ Q_SIGNALS:
     void guiElementsReady();
     void installDirectoryChanged(const QString &newDirectory);
     void availableSpaceChanged(SpaceInfo spaceInfo);
+    void checkAvailableSpaceChanged(bool enabled);
     void metadataDownloadFailed();
 
 private:
