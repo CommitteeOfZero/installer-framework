@@ -1387,9 +1387,13 @@ PackageManagerCore::PackageManagerCore(qint64 magicmaker, const QList<OperationB
 PackageManagerCore::~PackageManagerCore()
 {
     if (!isUninstaller() && !(isInstaller() && status() == PackageManagerCore::Canceled)) {
-        QDir targetDir(value(scTargetDir));
-        QString logFileName = targetDir.absoluteFilePath(value(QLatin1String("LogFileName"),
-            QLatin1String("InstallationLog.txt")));
+        const QString targetDirPath = value(scTargetDir);
+        QString logFileName;
+        if (!targetDirPath.isEmpty()) {
+            QDir targetDir(targetDirPath);
+            logFileName = targetDir.absoluteFilePath(value(QLatin1String("LogFileName"),
+                QLatin1String("InstallationLog.txt")));
+        }
         QInstaller::VerboseWriter::instance()->setFileName(logFileName);
     }
     delete d;
