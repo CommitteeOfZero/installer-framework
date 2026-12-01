@@ -54,10 +54,10 @@ static void printUsage()
     std::cout << "  -rcc|--compile-resource   Compiles the default resource and outputs the result into"
         << std::endl;
     std::cout << "                            'update.rcc' in the current path." << std::endl;
-#ifdef Q_OS_MACOS
     std::cout << "  --mt|--create-maintenancetool " << std::endl;
-    std::cout << "                            Creates maintenance tool app bundle. Target option is omitted, bundle name "<<std::endl;
-    std::cout << "                            can be configured in the config.xml using element <MaintenanceToolName>." << std::endl;
+    std::cout << "                            Creates a maintenance tool. The target option is omitted; its name is" << std::endl;
+    std::cout << "                            configured in config.xml using <MaintenanceToolName>." << std::endl;
+#ifdef Q_OS_MACOS
     std::cout << "  -s|--sign identity        Sign generated app bundle using the given code " << std::endl;
     std::cout << "                            signing identity" << std::endl;
 #endif
@@ -93,10 +93,12 @@ static void printUsage()
     std::cout << "  " << appName << " -c installer-config" << sep << "config.xml -p packages-directory "
         "-rcc" << std::endl;
 #ifdef Q_OS_MACOS
-    std::cout << "Example (maintenance tool bundle):" << std::endl;
+    std::cout << "Example (maintenance tool app bundle):" << std::endl;
+#else
+    std::cout << "Example (maintenance tool executable):" << std::endl;
+#endif
     std::cout << "  " << appName << " -c installer-config" << sep << "config.xml" << " --mt" << std::endl;
     std::cout << std::endl;
-#endif
 }
 
 static int printErrorAndUsageAndExit(const QString &err)
@@ -216,10 +218,10 @@ int main(int argc, char **argv)
                     "Error: Unknown compression level \"%1\".").arg(value));
             }
             parsedArgs.compression = static_cast<AbstractArchive::CompressionLevel>(value);
-#ifdef Q_OS_MACOS
         } else if (*it == QLatin1String("--mt") || *it == QLatin1String("--create-maintenancetool")) {
             parsedArgs.createMaintenanceTool = true;
 
+#ifdef Q_OS_MACOS
         } else if (*it == QLatin1String("-s") || *it == QLatin1String("--sign")) {
             ++it;
             if (it == args.end() || it->startsWith(QLatin1String("-")))

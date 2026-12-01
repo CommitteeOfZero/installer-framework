@@ -2080,28 +2080,25 @@
 
     \section2 Getting the Maintenance Tool
 
-    The \MT for Linux and Windows is the same as the \c installerbase
-    executable located in your Qt Installer Framework's installation \c bin folder.
-    For macOS the \MT app bundle can be created using the \c binarycreator
-    tool with the command line switch \c --mt or \c --create-maintenancetool. The
-    name of the macOS app bundle can be configured in config.xml using
-    the \c <MaintenanceToolName> element. The app bundle can be later signed and
-    notarized if needed.
+    A configured \MT can be created using the \c binarycreator tool with the
+    command line switch \c --mt or \c --create-maintenancetool. On Windows and
+    Linux this creates a native executable; on macOS it creates an app bundle.
+    The output name is configured in config.xml using the \c <MaintenanceToolName>
+    element. On macOS, the app bundle can be later signed and notarized if needed.
 
     \code
-    binarycreator -c config/config.xml --mt
+    binarycreator -c config/config.xml -r path/to/custom-resources.qrc --mt
     \endcode
 
     \section2 Populating the Maintenance Tool Component
 
-    In Linux and in Windows the \c installerbase executable from Qt Installer
-    Framework's installation folder, or in macOS the \MT app bundle,
-    should be copied to the component's data directory. macOS also needs a helper
-    application for updating the \MT. The helper application can be found in the \c bin
-    -folder and should be placed next to the \MT in the component's data directory.
-    For a signed \MT, sign the \c installerbase, or the \MT app bundle. If you generated the
-    \c update.rcc in the \l{Compiling the Update Resource} step, copy that to
-    the data directory as well. The meta directory should contain a \c package.xml
+    The generated \MT executable or app bundle should be copied to the component's
+    data directory. macOS also needs a helper application for updating the \MT.
+    The helper application can be found in the \c bin folder and should be placed
+    next to the \MT in the component's data directory. For a signed \MT, sign the
+    executable or app bundle. If you generated the \c update.rcc in the
+    \l{Compiling the Update Resource} step, copy that to the data directory as well.
+    The meta directory should contain a \c package.xml
     file with the package information elements of your choice. However, it is a
     good idea to mark the component \c <Essential> so that it gets automatically
     installed when running the updater. You may also want to mark the component

@@ -403,7 +403,8 @@ static int assemble(Input input, const QInstaller::Settings &settings, const Bin
             BinaryContent::writeBinaryContent(&out, operations, input.manager,
                 BinaryContent::MagicInstallerMarker, BinaryContent::MagicCookie);
         } else {
-            createMTDatFile(out);
+            BinaryContent::writeBinaryContent(&out, QList<OperationBlob>(), input.manager,
+                BinaryContent::MagicUninstallerMarker, BinaryContent::MagicCookie);
         }
 
     } catch (const Error &e) {
@@ -844,10 +845,15 @@ int QInstallerTools::createBinary(BinaryCreatorArgs args, QString &argumentError
             input.manager.insertCollection(metaCollection);
 
             input.packages = packages;
-            if (args.createMaintenanceTool)
+            if (args.createMaintenanceTool) {
                 input.outputPath = settings.maintenanceToolName();
-            else
+#ifdef Q_OS_WIN
+                if (!input.outputPath.endsWith(QLatin1String(".exe"), Qt::CaseInsensitive))
+                    input.outputPath += QLatin1String(".exe");
+#endif
+            } else {
                 input.outputPath = args.target;
+            }
             input.installerExePath = args.templateBinary;
 
 #ifdef Q_OS_MACOS
