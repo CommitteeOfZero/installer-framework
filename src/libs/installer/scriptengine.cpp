@@ -12,6 +12,7 @@
 #include "packagemanagergui.h"
 #include "component.h"
 #include "settings.h"
+#include "musicplayer.h"
 
 #include <QMetaEnum>
 #include <QQmlEngine>
@@ -260,6 +261,19 @@ void GuiProxy::setVisible(bool visible) {
     } else {
         m_gui->hide();
     }
+}
+
+void GuiProxy::showMuteButton(bool show)
+{
+    if (m_gui)
+        m_gui->showMuteButton(show);
+}
+
+QJSValue GuiProxy::musicPlayer() const
+{
+    if (!m_gui || !m_gui->musicPlayer())
+        return QJSValue();
+    return m_engine->newQObject(m_gui->musicPlayer(), false);
 }
 
 QFileDialogProxy::QFileDialogProxy(PackageManagerCore *core): m_core(core)

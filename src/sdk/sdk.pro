@@ -12,7 +12,7 @@ include(../../installerfw.pri)
     include($$SQUISH_PATH/qtbuiltinhook.pri)
 }
 
-QT += network qml xml widgets concurrent
+QT += network qml xml widgets concurrent multimedia
 # add the minimal plugin in static build to be able to start the installer headless with:
 # installer-binary --platform minimal
 # using QT += qpa_minimal_plugin would result in a minimal only compiled version

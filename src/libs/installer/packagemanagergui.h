@@ -37,6 +37,7 @@ class PerformInstallationForm;
 class ComponentSelectionPagePrivate;
 class ReadyForInstallationPagePrivate;
 class ClickableLabel;
+class MusicPlayer;
 
 // -- PackageManagerGui
 
@@ -66,6 +67,7 @@ public:
     void showSettingsButton(bool show);
     void requestSettingsButtonByInstaller(bool request);
     void setSettingsButtonEnabled(bool enable);
+    void showMuteButton(bool show);
 
     void updateButtonLayout();
     static QWizard::WizardStyle getStyle(const QString &name);
@@ -75,12 +77,15 @@ public:
 
     void setTextItems(QObject *object, const QStringList &items);
 
+    MusicPlayer *musicPlayer() const;
+
 Q_SIGNALS:
     void interrupted();
     void languageChanged();
     void finishButtonClicked();
     void gotRestarted();
     void settingsButtonClicked();
+    void muteButtonClicked();
     void aboutApplicationClicked();
     void currentPageChanged(int oldId, int newId);
 

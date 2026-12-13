@@ -22,6 +22,7 @@
 #include "readyforinstallationpage_p.h"
 #include "clickablelabel.h"
 #include "labelwithpixmap.h"
+#include "musicplayer.h"
 
 #include "sysinfo.h"
 #include "globals.h"
@@ -199,6 +200,9 @@ public:
         , m_autoSwitchPage(true)
         , m_showSettingsButton(false)
         , m_silent(false)
+        , m_showMuteButton(false)
+        , m_musicPlayer(new MusicPlayer(QString(), qq))
+        , m_muteButton(nullptr)
     {
         m_wizardButtonTypes.insert(QWizard::BackButton, QLatin1String("QWizard::BackButton"));
         m_wizardButtonTypes.insert(QWizard::NextButton, QLatin1String("QWizard::NextButton"));
@@ -231,6 +235,43 @@ public:
         m_showSettingsButton = show;
     }
 
+    void showMuteButton(bool show)
+    {
+        if (m_showMuteButton == show)
+            return;
+
+        if (!m_muteButton) {
+            m_muteButton = new QPushButton(q);
+            m_muteButton->setCheckable(true);
+            m_muteButton->setObjectName(QLatin1String("MuteButton"));
+
+            QIcon fallbackIcon;
+            fallbackIcon.addPixmap(q->style()->standardPixmap(QStyle::SP_MediaVolume),
+                                   QIcon::Normal, QIcon::Off);
+            fallbackIcon.addPixmap(q->style()->standardPixmap(QStyle::SP_MediaVolumeMuted),
+                                   QIcon::Normal, QIcon::On);
+            m_muteButton->setIcon(fallbackIcon);
+            q->setButton(QWizard::CustomButton2, m_muteButton);
+            q->button(QWizard::CustomButton2)->
+                setToolTip(PackageManagerGui::tr("Mute or unmute audio."));
+            QObject::connect(m_muteButton, &QPushButton::toggled, q, [this](bool checked) {
+                if (m_musicPlayer) {
+                    m_musicPlayer->setMuted(checked);
+                }
+            });
+
+            QObject::connect(m_musicPlayer, &MusicPlayer::mutedChanged, q, [this](bool muted) {
+                if (m_muteButton) {
+                    m_muteButton->setChecked(muted);
+                }
+            });
+        }
+        q->setOption(QWizard::HaveCustomButton2, show);
+
+        q->updateButtonLayout();
+        m_showMuteButton = show;
+    }
+
     void addAndOrderCustomWidgets(PackageManagerPage *p, QWidget *widget)
     {
         if (p->m_customWidgets.count() > 1 ) {
@@ -256,11 +297,14 @@ public:
     bool m_autoSwitchPage;
     bool m_showSettingsButton;
     bool m_silent;
+    bool m_showMuteButton;
     QHash<int, QWizardPage*> m_defaultPages;
     QHash<int, QString> m_defaultButtonText;
 
     QJSValue m_controlScriptContext;
     QHash<QWizard::WizardButton, QString> m_wizardButtonTypes;
+    MusicPlayer *m_musicPlayer;
+    QPushButton *m_muteButton;
 };
 
 
@@ -1120,6 +1164,17 @@ void PackageManagerGui::showSettingsButton(bool show)
 }
 
 /*!
+    Shows the \uicontrol Mute button if \a show is \c true.
+
+    \sa {gui::showMuteButton}{gui.showMuteButton}
+*/
+void PackageManagerGui::showMuteButton(bool show)
+{
+    m_core->setValue(QLatin1String("ShowMuteButton"), QString::number(show));
+    d->showMuteButton(show);
+}
+
+/*!
     Shows the \uicontrol Settings button if \a request is \c true. If script has
     set the settings button visibility, this function has no effect.
 */
@@ -1139,14 +1194,14 @@ void PackageManagerGui::updateButtonLayout()
     if (options() & QWizard::HaveHelpButton)
         buttons[(options() & QWizard::HelpButtonOnRight) ? 11 : 0] = QWizard::HelpButton;
 
-    buttons[1] = QWizard::Stretch;
     if (options() & QWizard::HaveCustomButton1) {
         buttons[1] = QWizard::CustomButton1;
-        buttons[2] = QWizard::Stretch;
     }
 
-    if (options() & QWizard::HaveCustomButton2)
-        buttons[3] = QWizard::CustomButton2;
+    if (options() & QWizard::HaveCustomButton2) {
+        buttons[2] = QWizard::CustomButton2;
+    }
+    buttons[3] = QWizard::Stretch;
 
     if (options() & QWizard::HaveCustomButton3)
         buttons[4] = QWizard::CustomButton3;
@@ -1184,6 +1239,8 @@ void PackageManagerGui::onCustomButtonClicked(int which)
 {
     if (QWizard::WizardButton(which) == QWizard::CustomButton1 && d->m_showSettingsButton)
         emit settingsButtonClicked();
+    if (QWizard::WizardButton(which) == QWizard::CustomButton2 && d->m_showMuteButton)
+        emit muteButtonClicked();
 }
 
 /*!
@@ -1230,6 +1287,11 @@ void PackageManagerGui::onCurrentIdChanged(int newId)
 
     executeControlScript(newId);
     emit currentPageChanged(oldId, newId);
+}
+
+MusicPlayer *PackageManagerGui::musicPlayer() const
+{
+    return d->m_musicPlayer;
 }
 
 // -- PackageManagerPage

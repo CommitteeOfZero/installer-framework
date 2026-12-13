@@ -41,7 +41,8 @@ QT += \
     concurrent \
     widgets \
     core-private \
-    qml-private
+    qml-private \
+    multimedia
 
 win32:lessThan(QT_MAJOR_VERSION, 6):QT += winextras
 
@@ -160,6 +161,7 @@ HEADERS += packagemanagercore.h \
     readyforinstallationpage_p.h \
     labelwithpixmap.h \
     downloadablearchive.h \
+    musicplayer.h
 
 SOURCES += packagemanagercore.cpp \
     abstractarchive.cpp \
@@ -257,7 +259,8 @@ SOURCES += packagemanagercore.cpp \
     horizontalruler.cpp \
     spacewidget.cpp \
     readyforinstallationpage_p.cpp \
-    labelwithpixmap.cpp
+    labelwithpixmap.cpp \
+    musicplayer.cpp
 
 macos:SOURCES += fileutils_mac.mm
 

@@ -107,6 +107,9 @@ public:
 
     Q_INVOKABLE void setVisible(bool visible);
 
+    Q_INVOKABLE void showMuteButton(bool show);
+    Q_INVOKABLE QJSValue musicPlayer() const;
+
 signals:
     void interrupted();
     void languageChanged();
