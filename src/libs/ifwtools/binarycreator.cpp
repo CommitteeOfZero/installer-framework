@@ -403,8 +403,9 @@ static int assemble(Input input, const QInstaller::Settings &settings, const Bin
             BinaryContent::writeBinaryContent(&out, operations, input.manager,
                 BinaryContent::MagicInstallerMarker, BinaryContent::MagicCookie);
         } else {
-            BinaryContent::writeBinaryContent(&out, QList<OperationBlob>(), input.manager,
-                BinaryContent::MagicUninstallerMarker, BinaryContent::MagicCookie);
+#ifdef Q_OS_MACOS
+            createMTDatFile(out);
+#endif
         }
 
     } catch (const Error &e) {
@@ -515,12 +516,19 @@ static int runRcc(const QStringList &args)
 }
 
 static QSharedPointer<QInstaller::Resource> createDefaultResourceFile(const QString &directory,
-    const QString &binaryName)
+    const QString &binaryName, const QStringList &additionalResources = QStringList())
 {
     QTemporaryFile projectFile(directory + QLatin1String("/rccprojectXXXXXX.qrc"));
     if (!projectFile.open())
         throw Error(QString::fromLatin1("Cannot create temporary file for generated rcc project file"));
     projectFile.close();
+
+    QStringList resolvedResources;
+    foreach (const QString &resource, additionalResources) {
+        const QFileInfo fi(resource);
+        if (fi.exists())
+            resolvedResources.append(fi.absoluteFilePath());
+    }
 
     const WorkingDirectoryChange wd(directory);
     const QString projectFileName = QFileInfo(projectFile.fileName()).absoluteFilePath();
@@ -532,34 +540,16 @@ static QSharedPointer<QInstaller::Resource> createDefaultResourceFile(const QStr
     }
 
     // 2. create the binary resource file from the .qrc file
-    if (runRcc(QStringList() << QLatin1String("rcc") << QLatin1String("-binary") << QLatin1String("-o")
-        << binaryName << projectFileName) != EXIT_SUCCESS) {
+    QStringList rccArgs;
+    rccArgs << QLatin1String("rcc") << QLatin1String("-binary") << QLatin1String("-o")
+            << binaryName << projectFileName;
+    rccArgs.append(resolvedResources);
+    if (runRcc(rccArgs) != EXIT_SUCCESS) {
             throw Error(QString::fromLatin1("Cannot compile rcc project file."));
     }
 
     return QSharedPointer<QInstaller::Resource>(new QInstaller::Resource(binaryName, binaryName
         .toUtf8()));
-}
-
-static
-QList<QSharedPointer<QInstaller::Resource> > createBinaryResourceFiles(const QStringList &resources)
-{
-    QList<QSharedPointer<QInstaller::Resource> > result;
-    foreach (const QString &resource, resources) {
-        QFile file(resource);
-        if (file.exists()) {
-            const QString binaryName = generateTemporaryFileName();
-            const QString fileName = QFileInfo(file.fileName()).absoluteFilePath();
-            const int status = runRcc(QStringList() << QLatin1String("rcc")
-                << QLatin1String("-binary") << QLatin1String("-o") << binaryName << fileName);
-            if (status != EXIT_SUCCESS)
-                continue;
-
-            result.append(QSharedPointer<QInstaller::Resource> (new QInstaller::Resource(binaryName,
-                binaryName.toUtf8())));
-        }
-    }
-    return result;
 }
 
 void QInstallerTools::copyConfigData(const BinaryCreatorArgs &args, const QString &targetDir)
@@ -840,8 +830,7 @@ int QInstallerTools::createBinary(BinaryCreatorArgs args, QString &argumentError
             // 5; put the copied resources into a resource file
             ResourceCollection metaCollection("QResources");
             metaCollection.appendResource(createDefaultResourceFile(tmpMetaDir,
-                generateTemporaryFileName()));
-            metaCollection.appendResources(createBinaryResourceFiles(args.resources));
+                generateTemporaryFileName(), args.resources));
             input.manager.insertCollection(metaCollection);
 
             input.packages = packages;
@@ -865,7 +854,8 @@ int QInstallerTools::createBinary(BinaryCreatorArgs args, QString &argumentError
             qDebug() << "Creating the binary";
             exitCode = assemble(input, settings, args);
         } else {
-            createDefaultResourceFile(tmpMetaDir, QDir::currentPath() + QLatin1String("/update.rcc"));
+            createDefaultResourceFile(tmpMetaDir, QDir::currentPath() + QLatin1String("/update.rcc"),
+                args.resources);
             exitCode = EXIT_SUCCESS;
         }
     } catch (const Error &e) {

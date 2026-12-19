@@ -1402,7 +1402,7 @@ void PackageManagerCorePrivate::writeMaintenanceToolBinaryData(QFileDevice *outp
         if (file.open(QIODevice::ReadOnly)) {
             resourceSegments.append(Range<qint64>::fromStartAndLength(output->pos(), file.size()));
             QInstaller::appendData(output, &file, file.size());
-            existingResourceSegments.remove(0);
+            existingResourceSegments.clear();
 
             file.remove();  // clear all possible leftovers
             m_core->setValue(QString::fromLatin1("DefaultResourceReplacement"), QString());
@@ -1445,7 +1445,7 @@ void PackageManagerCorePrivate::writeMaintenanceToolBinaryData(QFileDevice *outp
         QInstaller::appendInt64Range(output, segment.moved(-dataBlockStart));
     QInstaller::appendInt64Range(output, Range<qint64>::fromStartAndEnd(operationsStart, operationsEnd)
         .moved(-dataBlockStart));
-    QInstaller::appendInt64(output, layout.metaResourceSegments.count());
+    QInstaller::appendInt64(output, resourceSegments.count());
     // data block size, from end of .exe to end of file
     QInstaller::appendInt64(output, output->pos() + 3 * sizeof(qint64) -dataBlockStart);
     QInstaller::appendInt64(output, BinaryContent::MagicUninstallerMarker);
