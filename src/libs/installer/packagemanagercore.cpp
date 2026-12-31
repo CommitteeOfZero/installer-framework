@@ -23,6 +23,7 @@
 #include "settings.h"
 #include "installercalculator.h"
 #include "uninstallercalculator.h"
+#include "utils.h"
 #include "loggingutils.h"
 #include "componentsortfilterproxymodel.h"
 
@@ -1044,6 +1045,16 @@ bool PackageManagerCore::fileExists(const QString &filePath) const
 qint64 PackageManagerCore::fileSize(const QString &filePath) const
 {
     return QFileInfo(filePath).size();
+}
+
+/*!
+    Returns the SHA-256 hash of the file \a filePath as a hex string, or an empty string
+    if the file cannot be opened.
+ */
+QString PackageManagerCore::fileSha256(const QString &filePath) const
+{
+    const QByteArray hash = QInstaller::calculateHash(filePath, QCryptographicHash::Sha256);
+    return QString::fromLatin1(hash.toHex());
 }
 
 /*!

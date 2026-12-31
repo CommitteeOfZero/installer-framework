@@ -221,6 +221,7 @@ public:
     Q_INVOKABLE bool isFileExtensionRegistered(const QString &extension) const;
     Q_INVOKABLE bool fileExists(const QString &filePath) const;
     Q_INVOKABLE qint64 fileSize(const QString &filePath) const;
+    Q_INVOKABLE QString fileSha256(const QString &filePath) const;
     Q_INVOKABLE int folderFileCount(const QString &folderPath) const;
     Q_INVOKABLE QString readFile(const QString &filePath, const QString &codecName) const;
     Q_INVOKABLE QString readConsoleLine(const QString &title = QString(), qint64 maxlen = 0) const;
